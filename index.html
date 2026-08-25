@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Love.exe</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+html,body{
+    width:100%;
+    height:100%;
+}
+
+body{
+    background:#000;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    font-family:"Courier New",monospace;
+}
+
+.reel{
+    width:100vw;
+    height:100vh;
+    max-width:430px;
+    max-height:760px;
+    position:relative;
+    overflow:hidden;
+
+    background:
+    radial-gradient(
+        circle at 50% 30%,
+        #35104f 0%,
+        #12091a 38%,
+        #050507 72%,
+        #000 100%
+    );
+}
+
+.reel::before{
+    content:"";
+    position:absolute;
+    width:320px;
+    height:320px;
+    left:50%;
+    top:43%;
+    transform:translate(-50%,-50%);
+    background:#9b4dff;
+    filter:blur(140px);
+    opacity:.14;
+    pointer-events:none;
+}
+
+.editor{
+    position:absolute;
+    top:22px;
+    left:15px;
+    right:15px;
+    height:39%;
+    background:#0d1117;
+    border:1px solid #30363d;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 0 35px #000;
+}
+
+.header{
+    height:38px;
+    background:#161b22;
+    display:flex;
+    align-items:center;
+    padding:0 12px;
+    gap:7px;
+}
+
+.dot{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+}
+
+.red{
+    background:#ff5f57;
+}
+
+.yellow{
+    background:#febc2e;
+}
+
+.green{
+    background:#28c840;
+}
+
+.filename{
+    color:#8b949e;
+    font-size:11px;
+    margin-left:8px;
+}
+
+.code{
+    padding:15px;
+    color:#c9d1d9;
+    font-size:10px;
+    line-height:1.7;
+    white-space:nowrap;
+    overflow:hidden;
+}
+
+.keyword{
+    color:#ff7b72;
+}
+
+.function{
+    color:#d2a8ff;
+}
+
+.string{
+    color:#a5d6ff;
+}
+
+.comment{
+    color:#8b949e;
+}
+
+.variable{
+    color:#79c0ff;
+}
+
+.terminal{
+    position:absolute;
+    left:15px;
+    right:15px;
+    bottom:62px;
+    height:325px;
+
+    background:rgba(3,5,8,.97);
+
+    border:1px solid #30363d;
+    border-radius:10px;
+
+    overflow:hidden;
+
+    box-shadow:
+    0 0 40px
+    rgba(168,85,247,.25);
+
+    z-index:5;
+}
+
+.terminal-header{
+    height:32px;
+    background:#161b22;
+    color:#8b949e;
+    padding:8px 12px;
+    font-size:10px;
+}
+
+.output{
+    padding:18px;
+    font-size:12px;
+    line-height:1.8;
+    height:293px;
+    overflow:hidden;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+
+.lyric{
+    opacity:0;
+
+    transform:
+    translateY(10px);
+
+    transition:
+    opacity .45s ease,
+    transform .45s ease,
+    filter .45s ease;
+
+    margin-bottom:10px;
+
+    word-wrap:break-word;
+
+    letter-spacing:.2px;
+
+    padding:5px 0;
+}
+
+.lyric.show{
+    opacity:1;
+
+    transform:
+    translateY(0);
+
+    animation:
+    lyricGlow .8s ease-out;
+}
+
+.lyric.old{
+    opacity:.42;
+    filter:blur(.2px);
+    transform:scale(.98);
+}
+
+.lyric.current{
+    opacity:1;
+    filter:none;
+    transform:scale(1);
+    font-size:13px;
+}
+
+@keyframes lyricGlow{
+
+    0%{
+        text-shadow:
+        0 0 25px currentColor;
+    }
+
+    100%{
+        text-shadow:
+        0 0 8px currentColor;
+    }
+
+}
+
+.redText{
+    color:#ff4d6d;
+
+    text-shadow:
+    0 0 12px
+    rgba(255,77,109,.7);
+}
+
+.purpleText{
+    color:#c084fc;
+
+    text-shadow:
+    0 0 12px
+    rgba(192,132,252,.7);
+}
+
+.goldText{
+    color:#facc15;
+
+    text-shadow:
+    0 0 12px
+    rgba(250,204,21,.65);
+}
+
+.whiteText{
+    color:#f5f5f5;
+
+    text-shadow:
+    0 0 8px
+    rgba(255,255,255,.3);
+}
+
+.startScreen{
+
+    position:absolute;
+
+    inset:0;
+
+    z-index:50;
+
+    background:
+    rgba(0,0,0,.92);
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+    align-items:center;
+
+    gap:18px;
+}
+
+.startTitle{
+
+    color:#fff;
+
+    font-size:15px;
+
+    letter-spacing:4px;
+
+    text-shadow:
+    0 0 18px #a855f7;
+}
+
+.startButton{
+
+    padding:
+    13px 32px;
+
+    border:
+    1px solid #a855f7;
+
+    border-radius:30px;
+
+    background:#111;
+
+    color:#fff;
+
+    font-family:inherit;
+
+    font-size:13px;
+
+    box-shadow:
+    0 0 25px
+    rgba(168,85,247,.5);
+
+    cursor:pointer;
+}
+
+.controls{
+
+    position:absolute;
+
+    top:10px;
+
+    right:10px;
+
+    z-index:40;
+
+    display:flex;
+
+    gap:6px;
+}
+
+.controlButton{
+
+    width:32px;
+    height:28px;
+
+    border:
+    1px solid #30363d;
+
+    border-radius:6px;
+
+    background:
+    rgba(10,10,12,.85);
+
+    color:#aaa;
+
+    font-size:13px;
+
+    cursor:pointer;
+}
+
+.hidden{
+    display:none !important;
+}
+
+.particle{
+
+    position:absolute;
+
+    width:2px;
+
+    height:2px;
+
+    background:#fff;
+
+    border-radius:50%;
+
+    opacity:.35;
+
+    pointer-events:none;
+
+    animation:
+    particleFloat
+    linear infinite;
+}
+
+@keyframes particleFloat{
+
+    from{
+        transform:
+        translateY(0);
+
+        opacity:0;
+    }
+
+    25%{
+        opacity:.5;
+    }
+
+    100%{
+        transform:
+        translateY(-750px);
+
+        opacity:0;
+    }
+}
+
+.brand{
+
+    position:absolute;
+
+    bottom:20px;
+
+    width:100%;
+
+    text-align:center;
+
+    color:#777;
+
+    font-size:8px;
+
+    letter-spacing:3px;
+
+    z-index:10;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="reel">
+
+<!-- START SCREEN -->
+
+<div
+class="startScreen"
+id="startScreen">
+
+    <div class="startTitle">
+        LOVE.EXE
+    </div>
+
+    <!-- YOUR SONG -->
+    <audio
+    id="audio"
+    src="song.mp3"
+    preload="auto">
+    </audio>
+
+    <button
+    class="startButton"
+    onclick="startReel()">
+
+        ▶ START
+
+    </button>
+
+</div>
+
+
+<!-- CONTROLS -->
+
+<div
+class="controls hidden"
+id="controls">
+
+    <button
+    class="controlButton"
+    onclick="restartReel()">
+
+        ↻
+
+    </button>
+
+    <button
+    class="controlButton"
+    onclick="goFullscreen()">
+
+        ⛶
+
+    </button>
+
+</div>
+
+
+<!-- VS CODE -->
+
+<div class="editor">
+
+    <div class="header">
+
+        <div class="dot red"></div>
+        <div class="dot yellow"></div>
+        <div class="dot green"></div>
+
+        <div class="filename">
+            love.py
+        </div>
+
+    </div>
+
+
+    <div class="code">
+
+        <span class="comment">
+        # Some feelings are better written as code...
+        </span>
+
+        <br><br>
+
+        <span class="keyword">
+        import
+        </span>
+        time
+
+        <br><br>
+
+        <span class="keyword">
+        def
+        </span>
+
+        <span class="function">
+        love
+        </span>():
+
+        <br><br>
+
+        &nbsp;&nbsp;
+
+        message =
+
+        <span class="string">
+        "my heart belongs to you..."
+        </span>
+
+        <br><br>
+
+        &nbsp;&nbsp;
+
+        <span class="keyword">
+        for
+        </span>
+
+        line
+
+        <span class="keyword">
+        in
+        </span>
+
+        lyrics:
+
+        <br><br>
+
+        &nbsp;&nbsp;&nbsp;&nbsp;
+
+        <span class="function">
+        print
+        </span>(line)
+
+        <br><br>
+
+        &nbsp;&nbsp;&nbsp;&nbsp;
+
+        time.sleep(
+
+        <span class="variable">
+        0.3
+        </span>
+
+        )
+
+        <br><br>
+
+        <span class="function">
+        love
+        </span>()
+
+    </div>
+
+</div>
+
+
+<!-- TERMINAL -->
+
+<div class="terminal">
+
+    <div class="terminal-header">
+        TERMINAL — python love.py
+    </div>
+
+    <div
+    class="output"
+    id="output">
+    </div>
+
+</div>
+
+
+<div class="brand">
+    CODE • CREATE • FEEL
+</div>
+
+</div>
+
+
+<script>
+
+/* =========================
+   SONG LYRICS
+========================= */
+
+const lyrics = [
+
+    "Teri mohabbat mein jalna bhi hai .......❤️‍🔥",
+
+    "Aur tujhse bachke hi chalna bhi hai..........😉",
+
+    "Kuch rang apna badalna bhi hai..................💫",
+
+    "Maine dhalna tere rang mein hai sada.......😚",
+
+    "Tu chaand hai ek dhadakta hua..........🌝",
+
+    "Chori se mujhko hi takta hua..................🫶",
+
+    "Seene se lag ke chamakta hua.........🧿💫",
+
+    "Meri jannat ka rasta......🫶😚",
+
+    "Tu hi tu hua Tu agar meri....💫",
+
+    "Yeh hawayein teri Tu agar meri.........🫶💗",
+
+    "Saari raahein teri Tu agar meri...🫶",
+
+    "Main hoon tera....🥹💟"
+
+];
+
+
+/* =========================
+   LYRICS TIMING
+========================= */
+
+const lyricTimings = [
+
+    0.00,
+    4.70,
+    8.60,
+    11.60,
+    15.10,
+    17.70,
+    22.10,
+    26.70,
+    30.60,
+    34.00,
+    37.50,
+    42.10
+
+];
+
+
+/* =========================
+   COLORS
+========================= */
+
+const colors = [
+
+    "redText",
+    "purpleText",
+    "goldText",
+    "whiteText"
+
+];
+
+
+/* =========================
+   AUDIO
+========================= */
+
+const audio =
+document.getElementById("audio");
+
+
+let currentLine = -1;
+
+let animationFrame = null;
+
+
+/* =========================
+   START
+========================= */
+
+function startReel(){
+
+    document
+    .getElementById("startScreen")
+    .classList
+    .add("hidden");
+
+
+    document
+    .getElementById("controls")
+    .classList
+    .remove("hidden");
+
+
+    audio.currentTime = 0;
+
+
+    audio.play()
+    .then(function(){
+
+        restartAnimation();
+
+    })
+    .catch(function(error){
+
+        console.log(
+            "Audio could not start:",
+            error
+        );
+
+        alert(
+            "Audio file পাওয়া যাচ্ছে না। নিশ্চিত করো song.mp3 একই folder-এ আছে।"
+        );
+
+    });
+
+}
+
+
+/* =========================
+   RESTART
+========================= */
+
+function restartReel(){
+
+    audio.currentTime = 0;
+
+    audio.play()
+    .catch(function(error){
+
+        console.log(error);
+
+    });
+
+
+    restartAnimation();
+
+}
+
+
+/* =========================
+   RESTART ANIMATION
+========================= */
+
+function restartAnimation(){
+
+    if(animationFrame){
+
+        cancelAnimationFrame(
+            animationFrame
+        );
+
+    }
+
+
+    currentLine = -1;
+
+
+    const output =
+    document.getElementById(
+        "output"
+    );
+
+
+    output.innerHTML = "";
+
+
+    createParticles();
+
+
+    syncLyrics();
+
+}
+
+
+/* =========================
+   SYNC LYRICS
+========================= */
+
+function syncLyrics(){
+
+    const time =
+    audio.currentTime;
+
+
+    let newLine = -1;
+
+
+    for(
+        let i = 0;
+        i < lyricTimings.length;
+        i++
+    ){
+
+        if(
+            time >=
+            lyricTimings[i]
+        ){
+
+            newLine = i;
+
+        }
+
+    }
+
+
+    if(
+        newLine !==
+        currentLine
+    ){
+
+        currentLine =
+        newLine;
+
+
+        if(
+            currentLine >= 0
+        ){
+
+            showLine(
+                currentLine
+            );
+
+        }
+
+    }
+
+
+    if(
+        !audio.paused &&
+        !audio.ended
+    ){
+
+        animationFrame =
+        requestAnimationFrame(
+            syncLyrics
+        );
+
+    }
+
+}
+
+
+/* =========================
+   SHOW LYRIC
+========================= */
+
+function showLine(index){
+
+    const output =
+    document.getElementById(
+        "output"
+    );
+
+
+    output.innerHTML = "";
+
+
+    const start =
+    Math.max(
+        0,
+        index - 1
+    );
+
+
+    for(
+        let i = start;
+        i <= index;
+        i++
+    ){
+
+        const line =
+        document.createElement(
+            "div"
+        );
+
+
+        line.className =
+            "lyric " +
+            colors[
+                i %
+                colors.length
+            ];
+
+
+        if(
+            i === index
+        ){
+
+            line.classList.add(
+                "current"
+            );
+
+            line.classList.add(
+                "show"
+            );
+
+        }
+        else{
+
+            line.classList.add(
+                "old"
+            );
+
+            line.classList.add(
+                "show"
+            );
+
+        }
+
+
+        output.appendChild(
+            line
+        );
+
+
+        typeLine(
+            line,
+            lyrics[i],
+            i === index
+        );
+
+    }
+
+}
+
+
+/* =========================
+   TYPE EFFECT
+========================= */
+
+function typeLine(
+    element,
+    text,
+    isCurrent
+){
+
+    element.innerHTML = "";
+
+
+    const words =
+    text
+    .trim()
+    .split(/\s+/);
+
+
+    let index = 0;
+
+
+    function type(){
+
+        if(
+            index >=
+            words.length
+        ){
+
+            return;
+
+        }
+
+
+        if(index > 0){
+
+            element.innerHTML +=
+                " ";
+
+        }
+
+
+        element.innerHTML +=
+            words[index];
+
+
+        index++;
+
+
+        const speed =
+            isCurrent
+            ? 100
+            : 55;
+
+
+        setTimeout(
+            type,
+            speed
+        );
+
+    }
+
+
+    type();
+
+}
+
+
+/* =========================
+   AUDIO EVENTS
+========================= */
+
+audio.addEventListener(
+    "play",
+    function(){
+
+        syncLyrics();
+
+    }
+);
+
+
+audio.addEventListener(
+    "pause",
+    function(){
+
+        if(animationFrame){
+
+            cancelAnimationFrame(
+                animationFrame
+            );
+
+        }
+
+    }
+);
+
+
+audio.addEventListener(
+    "ended",
+    function(){
+
+        if(animationFrame){
+
+            cancelAnimationFrame(
+                animationFrame
+            );
+
+        }
+
+    }
+);
+
+
+/* =========================
+   PARTICLES
+========================= */
+
+function createParticles(){
+
+    const reel =
+    document.querySelector(
+        ".reel"
+    );
+
+
+    document
+    .querySelectorAll(
+        ".particle"
+    )
+    .forEach(
+        p => p.remove()
+    );
+
+
+    for(
+        let i = 0;
+        i < 45;
+        i++
+    ){
+
+        const particle =
+        document.createElement(
+            "div"
+        );
+
+
+        particle.className =
+            "particle";
+
+
+        particle.style.left =
+            Math.random() *
+            100 +
+            "%";
+
+
+        particle.style.top =
+            (
+                70 +
+                Math.random() *
+                40
+            ) + "%";
+
+
+        particle.style.animationDelay =
+            Math.random() *
+            5 +
+            "s";
+
+
+        particle.style.animationDuration =
+            (
+                4 +
+                Math.random() *
+                5
+            ) + "s";
+
+
+        reel.appendChild(
+            particle
+        );
+
+    }
+
+}
+
+
+/* =========================
+   FULLSCREEN
+========================= */
+
+function goFullscreen(){
+
+    const reel =
+    document.querySelector(
+        ".reel"
+    );
+
+
+    if(
+        reel.requestFullscreen
+    ){
+
+        reel.requestFullscreen();
+
+    }
+
+    else if(
+        reel.webkitRequestFullscreen
+    ){
+
+        reel.webkitRequestFullscreen();
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
